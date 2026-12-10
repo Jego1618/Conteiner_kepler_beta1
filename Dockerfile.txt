@@ -1,0 +1,40 @@
+FROM docker.io/library/debian:forky
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        g++ \
+        libsfml-dev \
+        libgl1-mesa-dev \
+        libx11-dev \
+        libxrandr-dev \
+        libxcursor-dev \
+        libxi-dev \
+        libudev-dev \
+        libfreetype-dev \
+        #visualizer
+        xvfb \
+        x11vnc \
+        novnc \
+        fluxbox \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy the source code and compile it
+COPY particle.cpp main_kepler.cpp visualizer.cpp energy_momentum.h collider.h integrator.h particle.h kone.h visualizer.h .
+
+RUN g++ -std=c++23 -g particle.cpp main_kepler.cpp visualizer.cpp \
+    -lsfml-graphics -lsfml-window -lsfml-system -lGL -lX11 \
+    -o /usr/local/bin/test.x
+
+WORKDIR /data
+
+# Default command
+CMD ["test.x"]
+
+#windows: docker build -t test .
+
+#1
+#run: docker run --rm test > "datos.txt"
+#bash: docker run --rm -it -v "${PWD}:/data" test bash
+
+#2
+#/vnc.html
+#run: DISPLAY=:99 test.x
